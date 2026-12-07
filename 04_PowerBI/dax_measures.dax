@@ -1,0 +1,50 @@
+// ============================================================================
+// NammaSwift Karnataka Monthly MIS — Power BI DAX Measures
+// Star Schema: Dim_Date (1->*) & Dim_City (1->*) filtering Fact_Orders & Fact_Targets
+// ============================================================================
+
+Actual Revenue =
+CALCULATE(
+    SUM(Fact_Orders[amount]),
+    Fact_Orders[status] = "Delivered"
+)
+
+Target Revenue =
+SUM(Fact_Targets[target_rev])
+
+Revenue Variance =
+[Actual Revenue] - [Target Revenue]
+
+Attainment % =
+DIVIDE([Actual Revenue], [Target Revenue], 0)
+
+Delivered Orders =
+CALCULATE(
+    COUNTROWS(Fact_Orders),
+    Fact_Orders[status] = "Delivered"
+)
+
+Delivery SLA % =
+DIVIDE(
+    CALCULATE(
+        COUNTROWS(Fact_Orders),
+        Fact_Orders[status] = "Delivered",
+        Fact_Orders[tat_days] <= 2
+    ),
+    [Delivered Orders],
+    0
+)
+
+City Share % =
+DIVIDE(
+    [Actual Revenue],
+    CALCULATE([Actual Revenue], ALL(Dim_City)),
+    0
+)
+
+// Indian Fiscal Year (April - March) YTD Revenue
+FY YTD Revenue =
+TOTALYTD([Actual Revenue], Dim_Date[Date], "3/31")
+
+// Dynamic Row-Level Security (RLS) Role Expression on Manager_Access table:
+// [Manager_Email] = USERPRINCIPALNAME()

@@ -1,0 +1,20 @@
+Subject: [Monthly MIS] NammaSwift Karnataka Ops & Finance Pack | Nov 2026 | Rev INR 1.15L (100% Plan) | SLA Alert
+
+Hi Leadership Team,
+
+Please find the reconciled November 2026 Karnataka MIS Pack attached (Excel workbook with City P&L, SLA breakdown, and Ops-vs-Finance Reconciliation).
+
+Key Highlights (BLUF):
+1. What Changed: Karnataka achieved 100.0% of its monthly revenue target (INR 1,15,000 vs INR 1,15,000 plan) with 22.1% Operating Margin (INR 25,400), but state-wide Delivery SLA fell to 75.0% against the 95.0% benchmark.
+2. Why It Changed: Bengaluru's +INR 5,000 surplus (110.0% plan, 100% SLA) masked Hubballi's -INR 5,000 shortfall (85.7% plan) and 33.3% SLA breach (2 of 3 orders took 4 days). Finance billing trails Operations by INR 9,000 due to 1 unbilled order (ORD-109: INR 8,000) and 1 discount variance (ORD-105: INR 1,000).
+3. Recommended Action: Operations Lead to audit Hubballi's 4-day dispatch bottleneck by Monday; Finance Billing to raise invoice for ORD-109 and confirm credit note for ORD-105 prior to month-end close.
+
+Reconciliation Proof (3-Number Control Total):
+- Ops Delivered: 8 unique orders | INR 1,15,000 (1 duplicate ORD-104 purged; 1 cancelled ORD-106 excluded)
+- Finance Billed: 7 invoices | INR 1,06,000
+- Explained Bridge: +INR 8,000 (ORD-109 unbilled) + INR 1,000 (ORD-105 discount diff) = INR 9,000
+- Unexplained Variance: INR 0.00 (RECONCILED)
+
+Regards,
+MIS & Reporting Team
+Attachment: NammaSwift_Nov2026_MIS_Report.xlsx

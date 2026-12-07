@@ -1,0 +1,53 @@
+Order_ID,City,Month,Ops_INR,Finance_INR,Invoice_Count,Variance_INR,Status
+ORD-10006,Mysuru,2026-09,2470.0,2420.0,1,50.0,Amount mismatch
+ORD-10034,Hubballi,2026-09,6620.0,0.0,0,6620.0,Unbilled in Finance
+ORD-10049,Mangaluru,2026-09,8350.0,0.0,0,8350.0,Unbilled in Finance
+ORD-10063,Mysuru,2026-09,5020.0,4920.0,1,100.0,Amount mismatch
+ORD-10166,Mysuru,2026-09,9380.0,8910.0,1,470.0,Amount mismatch
+ORD-10182,Hubballi,2026-09,8360.0,7940.0,1,420.0,Amount mismatch
+ORD-10190,Mysuru,2026-09,2980.0,2680.0,1,300.0,Amount mismatch
+ORD-10201,Mangaluru,2026-09,4010.0,0.0,0,4010.0,Unbilled in Finance
+ORD-10242,Mysuru,2026-09,6870.0,13740.0,2,-6870.0,Duplicate invoice
+ORD-10245,Hubballi,2026-09,7290.0,0.0,0,7290.0,Unbilled in Finance
+ORD-10308,Belagavi,2026-09,4840.0,4360.0,1,480.0,Amount mismatch
+ORD-10312,Bengaluru,2026-09,4160.0,8320.0,2,-4160.0,Duplicate invoice
+ORD-10316,Bengaluru,2026-09,4860.0,4760.0,1,100.0,Amount mismatch
+ORD-10363,Bengaluru,2026-09,6450.0,0.0,0,6450.0,Unbilled in Finance
+ORD-10383,Mysuru,2026-09,6880.0,0.0,0,6880.0,Unbilled in Finance
+ORD-10425,Bengaluru,2026-10,8700.0,17400.0,2,-8700.0,Duplicate invoice
+ORD-10506,Hubballi,2026-10,2350.0,0.0,0,2350.0,Unbilled in Finance
+ORD-10526,Bengaluru,2026-10,8840.0,17680.0,2,-8840.0,Duplicate invoice
+ORD-10619,Belagavi,2026-10,1950.0,1760.0,1,190.0,Amount mismatch
+ORD-10643,Belagavi,2026-10,3360.0,3190.0,1,170.0,Amount mismatch
+ORD-10652,Bengaluru,2026-10,6080.0,0.0,0,6080.0,Unbilled in Finance
+ORD-10656,Mangaluru,2026-10,7360.0,6620.0,1,740.0,Amount mismatch
+ORD-10672,Bengaluru,2026-10,14560.0,29120.0,2,-14560.0,Duplicate invoice
+ORD-10685,Mangaluru,2026-10,2650.0,0.0,0,2650.0,Unbilled in Finance
+ORD-10728,Belagavi,2026-10,3540.0,0.0,0,3540.0,Unbilled in Finance
+ORD-10729,Hubballi,2026-10,3760.0,0.0,0,3760.0,Unbilled in Finance
+ORD-10750,Bengaluru,2026-10,4180.0,3760.0,1,420.0,Amount mismatch
+ORD-10767,Bengaluru,2026-10,6580.0,0.0,0,6580.0,Unbilled in Finance
+ORD-10768,Bengaluru,2026-10,6300.0,12600.0,2,-6300.0,Duplicate invoice
+ORD-10780,Bengaluru,2026-10,5180.0,5080.0,1,100.0,Amount mismatch
+ORD-10814,Mysuru,2026-10,5670.0,5390.0,1,280.0,Amount mismatch
+ORD-10824,Belagavi,2026-10,4070.0,3870.0,1,200.0,Amount mismatch
+ORD-10838,Bengaluru,2026-11,2080.0,0.0,0,2080.0,Unbilled in Finance
+ORD-10847,Belagavi,2026-11,2500.0,5000.0,2,-2500.0,Duplicate invoice
+ORD-10849,Belagavi,2026-11,4240.0,3820.0,1,420.0,Amount mismatch
+ORD-10862,Bengaluru,2026-11,4930.0,4440.0,1,490.0,Amount mismatch
+ORD-10883,Mangaluru,2026-11,8930.0,8750.0,1,180.0,Amount mismatch
+ORD-10943,Bengaluru,2026-11,7220.0,0.0,0,7220.0,Unbilled in Finance
+ORD-10948,Belagavi,2026-11,4270.0,0.0,0,4270.0,Unbilled in Finance
+ORD-10960,Bengaluru,2026-11,5690.0,5120.0,1,570.0,Amount mismatch
+ORD-11012,Hubballi,2026-11,4480.0,0.0,0,4480.0,Unbilled in Finance
+ORD-11027,Bengaluru,2026-11,2620.0,2490.0,1,130.0,Amount mismatch
+ORD-11038,Mysuru,2026-11,3560.0,3200.0,1,360.0,Amount mismatch
+ORD-11055,Bengaluru,2026-11,8950.0,0.0,0,8950.0,Unbilled in Finance
+ORD-11141,Belagavi,2026-11,5390.0,0.0,0,5390.0,Unbilled in Finance
+ORD-11151,Bengaluru,2026-11,7840.0,7680.0,1,160.0,Amount mismatch
+ORD-11200,Mangaluru,2026-11,6900.0,6560.0,1,340.0,Amount mismatch
+ORD-19001,Not in Ops,2026-11,0.0,8900.0,1,-8900.0,Invoice not in Ops
+ORD-19002,Not in Ops,2026-11,0.0,8560.0,1,-8560.0,Invoice not in Ops
+ORD-19003,Not in Ops,2026-09,0.0,6760.0,1,-6760.0,Invoice not in Ops
+ORD-19004,Not in Ops,2026-10,0.0,4300.0,1,-4300.0,Invoice not in Ops
+ORD-19005,Not in Ops,2026-10,0.0,2160.0,1,-2160.0,Invoice not in Ops

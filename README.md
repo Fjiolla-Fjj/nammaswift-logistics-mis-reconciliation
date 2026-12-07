@@ -1,114 +1,188 @@
-# NammaSwift Logistics: Karnataka Monthly MIS Report (November 2026)
+# NammaSwift Logistics: Karnataka MIS Reporting & Ops-vs-Finance Reconciliation
 
-A compact, end-to-end **MIS and reporting** portfolio project for a fictional Karnataka logistics company. It takes a messy Operations ERP extract and a Finance invoice ledger, cleans and reconciles them, and produces a **formula-driven Excel scorecard**. The same logic is also written as a PostgreSQL SQL script and as Power BI DAX measures.
+An end-to-end **MIS reporting** project for a fictional Karnataka logistics company, NammaSwift Logistics. It takes a messy Operations ERP export (**1,230 rows, 1,200 orders, 5 cities, Sep to Nov 2026**) and a Finance invoice ledger (**1,047 invoices**), cleans and de-duplicates the orders, reconciles Operations against Finance to **zero unexplained variance**, and produces a **formula-driven Excel MIS pack** built on Excel Tables. The same logic is implemented three times (pandas, Excel formulas, DuckDB SQL) and a script checks that all three agree.
 
-This is a teaching-scale sample (10 unique orders), not a live company extract. Every figure in the findings below was recalculated from the CSVs and from the Excel formulas.
+![Executive summary](images/01_executive_summary.png)
+
+> The company and data are fictional. `scripts/generate_data.py` creates the data with a fixed seed and plants known data-quality problems and Finance exceptions, so every count below can be checked.
 
 ## Business problem
-
-Deliver a November 2026 Operations and Finance MIS pack for three Karnataka hubs (**Bengaluru, Mysuru, Hubballi**) that answers:
-
-1. Did Karnataka hit its monthly revenue target, and what was the operating margin?
-2. Which hub is below the **95% Delivery SLA** (on-time = delivery within 2 calendar days)?
-3. Do Operations dispatches reconcile to Finance billing, and can every difference be explained?
+The Karnataka regional head needs a monthly Operations & Finance pack for five hubs (**Bengaluru, Mysuru, Hubballi, Mangaluru, Belagavi**) that answers:
+1. Did each city hit its monthly revenue plan, and what is the operating margin after COGS and fixed OpEx?
+2. Which hubs miss the **95% delivery SLA** (delivered within 2 calendar days), and is it getting worse?
+3. Does revenue that Operations delivered match what Finance invoiced? If not, can every rupee of difference be explained?
+4. How clean is the ERP export, and what was done about each problem?
 
 ## Dataset
-
-Three small CSV files in `01_Raw_Data/`:
-
-| File | Rows | What it contains |
+| File | Rows | Contents |
 |---|---:|---|
-| `raw_orders.csv` | 11 (10 unique `order_id`s) | Operations ERP export: order id, order date, delivery date, city, status, amount |
-| `finance_invoices.csv` | 7 | Finance ledger: order id, invoice date, invoice amount |
-| `city_targets.csv` | 3 | Monthly revenue target, COGS %, fixed operating expense, and a 95% SLA target per city |
+| `data/raw/orders_raw.csv` | 1,230 | ERP export: order id, order date, delivery date, city, status, amount |
+| `data/raw/finance_invoices.csv` | 1,047 | Finance ledger: invoice no, order id, invoice date, amount |
+| `data/reference/city_targets.csv` | 15 | Monthly revenue plan per city (5 cities x 3 months) |
+| `data/reference/city_assumptions.csv` | 5 | COGS % and fixed OpEx per month for each city |
+| `data/reference/kpi_parameters.csv` | 2 | SLA days (2) and SLA target (95%) |
+| `data/generation_manifest.json` | | Seed and the exact number of each planted issue |
 
-The raw operations file is deliberately messy, the way an ERP export often is:
+Unique orders by status: 1,061 Delivered, 77 Cancelled, 62 RTO (returned to origin). Revenue counts only Delivered orders with a valid amount (1,053 orders).
 
-- City text with spaces and mixed case (` bengaluru `)
-- Amount stored as text currency on one row (`INR 18000`) and as a bare number on the others
-- An exact duplicate of `ORD-104`
-- A cancelled order (`ORD-106`) with a blank delivery date
-- Finance is missing `ORD-109` (unbilled) and bills `ORD-105` at INR 15,000 against an Operations amount of INR 16,000
+### Planted data-quality issues (all found)
+| Issue in the ERP export | Rows | Action |
+|---|---:|---|
+| Exact duplicate rows (re-export) | 30 | Removed, first copy kept |
+| City with extra spaces or wrong case (` mysuru `, `BENGALURU`) | 40 | Trimmed and title-cased |
+| City under an old name (Bangalore, Mysore, Hubli, Mangalore, Belgaum) | 30 | Mapped to the current name |
+| Amount stored as text (`INR 12340`, `INR 12,340`) | 45 | Stripped `INR` and commas, converted to number |
+| Delivered order with no delivery date | 14 | Revenue kept; SLA counted as not met ("Unverified") |
+| Delivery date before order date | 6 | Revenue kept; TAT blanked; SLA counted as not met |
+| Zero amount | 4 | Quarantined: out of revenue, SLA and reconciliation |
+| Negative amount | 4 | Quarantined |
+
+### Planted Finance exceptions
+| Exception | Count | What happened |
+|---|---:|---|
+| Unbilled in Finance | 18 orders | Delivered, never invoiced |
+| Amount mismatch | 22 orders | Invoiced 2%, 5% or 10% below the order value (discounts) |
+| Invoice not in Ops | 5 invoices | Invoice for an order id that Operations has no record of |
+| Duplicate invoice | 7 orders | Same order invoiced twice |
 
 ## Approach
-
 ```mermaid
 flowchart LR
-  A[Raw CSVs] --> B[Python ETL<br/>pandas]
-  B --> C[Excel MIS workbook<br/>live formulas]
-  A --> D[PostgreSQL SQL script]
-  E[DAX measures text] -.-> F[Power BI model<br/>not in this repo]
+  G[generate_data.py<br/>seed 2026] --> R[Raw CSVs<br/>orders + invoices]
+  R --> P[mis_pipeline.py<br/>pandas: clean, dedupe,<br/>reconcile, KPIs]
+  P --> X[Excel MIS pack<br/>Tables + live formulas]
+  R --> S[run_sql.py<br/>DuckDB SQL]
+  P --> V{verify_outputs.py}
+  X --> V
+  S --> V
+  P --> E[BLUF email<br/>reports/]
 ```
+1. **Generate** (`scripts/generate_data.py`): seeded, reproducible data; writes the manifest of planted issues.
+2. **Clean and reconcile** (`scripts/mis_pipeline.py`, pandas): de-duplicate, standardise cities, parse amounts and dates, compute turnaround (TAT) and SLA flags, quarantine invalid amounts, then outer-join Operations to Finance at order level and classify every difference.
+3. **Excel MIS pack** (written by the same script with openpyxl): clean data as Excel Tables, every KPI a live formula with structured references, assumptions in input cells.
+4. **SQL** (`sql/*.sql`, run by `scripts/run_sql.py`): the cleaning, reconciliation and KPI logic again in **DuckDB SQL**, plus business queries.
+5. **Verify** (`scripts/verify_outputs.py`): 84 checks that the Excel values (after recalculation) and the SQL results equal the pandas results, and that every planted issue was found.
 
-1. **Python ETL** (`03_Python/mis_pipeline.py`): trim and title-case city names, strip the `INR` prefix, drop duplicate `order_id`s, compute turnaround days and an SLA flag, outer-join Operations (delivered only) to Finance, then write the Excel workbook with live formulas, formatting, conditional formatting and a column chart.
-2. **SQL** (`02_SQL/reconciliation_and_kpis.sql`): written for **PostgreSQL** (`DISTINCT ON`, `INITCAP`, `FULL OUTER JOIN`, `DENSE_RANK()`). It audits duplicates, lists unmatched or mismatched invoices, and builds a city scorecard. The script is included as source; it has not been executed against a live database in this repository. The same cleaning and recon logic is what the Python pipeline runs.
-3. **Power BI** (`04_PowerBI/dax_measures.dax`): DAX measure definitions only. There is **no `.pbix`** in this repo. The file assumes a star schema (`Dim_Date` and `Dim_City` filtering `Fact_Orders` and `Fact_Targets`) and includes `CALCULATE`, `DIVIDE`, `ALL`, an Indian fiscal-year YTD measure (`TOTALYTD` with a 31 March year-end), and a commented dynamic RLS filter (`[Manager_Email] = USERPRINCIPALNAME()`).
-
-There is no Power Query script and no PivotTable in the workbook. The scorecard is built with worksheet formulas.
-
-## Excel workbook
-
-`05_Excel_Output/NammaSwift_Nov2026_MIS_Report.xlsx` has three sheets:
+## Excel MIS pack
+`excel/NammaSwift_Karnataka_MIS_Sep-Nov2026.xlsx`, 10 sheets and 2,567 formulas:
 
 | Sheet | Contents |
 |---|---|
-| `01_Executive_Summary` | City scorecard (target vs actual revenue, attainment, variance, delivered and on-time counts, SLA %, COGS, gross profit, fixed OpEx, operating profit and margin), a clustered column chart (**Target vs. Actual Revenue by City (Nov 2026)**), and a 3-number control-total reconciliation block |
-| `02_Reconciliation` | One row per delivered order: Operations amount, Finance amount, variance formula, and recon status |
-| `03_Clean_Orders` | Deduplicated orders after cleaning, including the cancelled row, TAT days, and SLA flag |
+| Executive_Summary | City scorecard with a **month filter** (All, Sep, Oct, Nov): target, actual, attainment, variance, delivered and on-time orders, SLA %, COGS, gross profit, fixed OpEx, operating profit, margin. Two charts and the reconciliation status |
+| City_Month | All 15 city x month rows (`tblCityMonth`) |
+| Monthly_Trend | Karnataka totals by month, revenue vs target column chart, SLA vs target line chart, Finance billed by invoice month |
+| Reconciliation | 3-number control total, explained bridge by exception type, audit status, list of all 52 exceptions |
+| Data_Quality | Each issue, rows found, rows planted, PASS/CHECK, detection rule and action |
+| Assumptions | SLA days, SLA target, COGS %, fixed OpEx, monthly targets (yellow input cells, named `SLA_Days`, `SLA_Target`, tables `tblAssumptions`, `tblTargets`) |
+| Clean_Orders | `tblOrders`, 1,200 cleaned orders; `SLA_Flag` is a live formula on `SLA_Days` |
+| Finance_Invoices / Recon_Detail | `tblInvoices` as received; `tblRecon`, one row per order id from either side |
 
-Scorecard and recon values are **formulas**, not pasted numbers: `SUMIFS`, `COUNTIFS`, `SUMIF`, `SUM`, `IFERROR`, and `IF(ABS(...)<=0.01, "RECONCILED", "MISMATCH")`. Conditional formatting highlights SLA below 95% and a negative revenue variance. Open the file in Excel (or another spreadsheet that calculates formulas) to see the results; formula cells were not pre-cached in the file.
+Design choices:
+- **No hardcoded constants in formulas.** COGS % and OpEx come from `tblAssumptions` with `INDEX`/`MATCH`; SLA uses the named cells. Change an input and the whole pack recalculates.
+- **Structured references, not fixed ranges**, for example `=SUMIFS(tblOrders[Amount_INR],tblOrders[City],$A7,tblOrders[Month],MonthCrit,tblOrders[Revenue_Flag],1)`. New rows added to a table are picked up automatically.
+- Conditional formatting flags SLA below target, negative variance and attainment below 100%.
+- The file is saved with calculated values (recalculated in LibreOffice), so it shows numbers even in viewers that do not calculate.
 
-COGS is a city-level percentage from `city_targets.csv` applied to actual revenue (Bengaluru 60%, Mysuru 62%, Hubballi 65%). There is no line-item cost file.
+![Monthly trend](images/02_monthly_trend.png)
 
-## Key findings (November 2026)
+## Key findings (verified)
+All figures below are the same in pandas, the Excel formulas and the DuckDB SQL.
 
-Recalculated from the cleaned CSVs and the workbook formulas:
-
-| City | Target (INR) | Actual Rev (INR) | Attainment | Variance (INR) | Delivered orders | Delivery SLA | Operating profit (INR) |
+**Sep to Nov 2026 by city**
+| City | Target (INR) | Actual (INR) | Attainment | Delivered orders | Delivery SLA | Operating profit (INR) | Op margin |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Bengaluru | 50,000 | 55,000 | 110.0% | +5,000 | 3 | 100.0% | 14,000 (25.5%) |
-| Mysuru | 30,000 | 30,000 | 100.0% | 0 | 2 | 100.0% | 6,400 (21.3%) |
-| Hubballi | 35,000 | 30,000 | 85.7% | -5,000 | 3 | **33.3%** | 5,000 (16.7%) |
-| **Total** | **1,15,000** | **1,15,000** | **100.0%** | **0** | **8** | **75.0%** | **25,400 (22.1%)** |
+| Bengaluru | 30,20,000 | 30,18,740 | 100.0% | 417 | 97.6% | 3,67,496 | 12.2% |
+| Mysuru | 10,00,000 | 9,66,830 | 96.7% | 155 | 94.2% | 1,12,395 | 11.6% |
+| Hubballi | 10,50,000 | 10,57,360 | 100.7% | 174 | **78.2%** | 85,076 | 8.0% |
+| Mangaluru | 9,90,000 | 11,24,290 | 113.6% | 167 | 91.0% | 1,68,473 | 15.0% |
+| Belagavi | 7,55,000 | 7,09,360 | 94.0% | 140 | 88.6% | 45,370 | 6.4% |
+| **Total** | **68,15,000** | **68,76,580** | **100.9%** | **1,053** | **91.6%** | **7,78,810** | **11.3%** |
 
-Karnataka hit the revenue plan in total (Bengaluru's surplus offsets Hubballi's shortfall), but statewide Delivery SLA is 75.0% against a 95% benchmark. The SLA breach is Hubballi: 2 of 3 delivered orders took 4 days (`ORD-107`, `ORD-108`).
+**By month (Karnataka)**
+| Month | Target (INR) | Actual (INR) | Attainment | SLA | Op margin |
+|---|---:|---:|---:|---:|---:|
+| Sep 2026 | 22,45,000 | 23,67,500 | 105.5% | 92.5% | 12.0% |
+| Oct 2026 | 23,25,000 | 23,59,400 | 101.5% | 92.1% | 12.1% |
+| Nov 2026 | 22,45,000 | 21,49,680 | 95.8% | 90.2% | 9.7% |
 
-### Two-way reconciliation (3-number control total)
+What the numbers say:
+1. **The quarter hit plan (100.9%) but the trend is down.** November revenue fell INR 2,09,720 from October and missed plan (95.8%); SLA slipped each month (92.5% to 90.2%).
+2. **Hubballi is the problem hub.** Its SLA was the lowest in all three months, and in November it fell to **67.4%** (29 of 43 delivered orders on time). November revenue was 75.6% of plan and the hub made an **operating loss of INR 3,752** (use the month filter on Executive_Summary to see it).
+3. **Only Bengaluru meets the 95% SLA** over the quarter (97.6%). Mysuru (94.2%) is just below it.
+4. **Mangaluru over-delivered** (113.6% of plan, best margin at 15.0%); Belagavi has the thinnest margin (6.4%).
 
-- **Ops delivered:** 8 unique orders, **INR 1,15,000** (duplicate `ORD-104` removed; cancelled `ORD-106` excluded)
-- **Finance billed:** 7 invoices, **INR 1,06,000**
-- **Explained bridge:** unbilled `ORD-109` (INR 8,000) + `ORD-105` amount mismatch (INR 1,000) = **INR 9,000**
-- **Unexplained variance:** **INR 0 (RECONCILED)**
+### Reconciliation proof (3-number control total, Sep to Nov)
+| | INR | Count |
+|---|---:|---:|
+| 1. Ops delivered revenue | 68,76,580 | 1,053 orders |
+| 2. Finance invoiced | 68,55,570 | 1,047 invoices |
+| Gross variance (1 - 2) | +21,010 | |
+| Unbilled in Finance | +96,950 | 18 |
+| Amount mismatch (discounts) | +6,670 | 22 |
+| Invoice not in Ops | -30,680 | 5 |
+| Duplicate invoice | -51,930 | 7 |
+| Total explained | +21,010 | 52 |
+| **3. Unexplained variance** | **0 (RECONCILED)** | |
+
+The other 1,006 orders match exactly. The net gap is only INR 21,010, but it hides INR 96,950 of revenue that was never billed and INR 82,610 of over-billing (duplicate invoices plus invoices with no order). A net-total check alone would miss both. `outputs/sql_top_exceptions.csv` lists the 10 largest exceptions for Finance to clear first.
+
+![Reconciliation](images/03_reconciliation.png)
+![Data-quality log](images/04_data_quality_log.png)
+![City x month](images/05_city_month.png)
+
+## SQL
+`sql/` is written for **DuckDB** (`strftime`, `date_diff`, `regexp_replace`, `FULL OUTER JOIN`, window functions). `scripts/run_sql.py` loads the CSVs into an in-memory DuckDB database, runs the three files in order and saves each named query to `outputs/sql_*.csv`.
+
+| File | Queries |
+|---|---|
+| `01_clean_orders.sql` | Duplicate audit, cleaned `clean_orders` table, count of each data-quality issue |
+| `02_reconciliation.sql` | Order-level `recon` table, control total, bridge by exception type, top 10 exceptions |
+| `03_kpis.sql` | City scorecard with `DENSE_RANK`, monthly trend with `LAG` month-on-month change, city-months below SLA target, worst first |
+
+## Executive email
+`reports/bluf_email_nov2026.txt` is generated by the pipeline from the verified numbers, in BLUF form (what happened, why, action), with the reconciliation proof. It is a template; it was not sent to anyone.
 
 ## How to run
-
 ```bash
 pip install -r requirements.txt
-python 03_Python/mis_pipeline.py
+python scripts/generate_data.py    # data/raw, data/reference, manifest (same output every run)
+python scripts/mis_pipeline.py     # outputs/*.csv, excel/*.xlsx, reports/bluf_email_nov2026.txt
+python scripts/run_sql.py          # DuckDB: outputs/sql_*.csv
+# recalculate the workbook (Excel: open and save; or LibreOffice headless, see verify_outputs.py)
+python scripts/verify_outputs.py   # 84 checks: Excel and SQL vs pandas, planted vs found
+python scripts/render_images.py    # images/*.png (needs LibreOffice and poppler)
 ```
 
-This regenerates `05_Excel_Output/NammaSwift_Nov2026_MIS_Report.xlsx` from the CSVs. Run it from the repository root so the relative `01_Raw_Data` and `05_Excel_Output` paths resolve.
+## Power BI and Power Query (untested)
+- `power_bi/dax_measures.dax`: DAX **measure definitions only** for a star schema over the workbook tables (revenue, attainment, SLA, COGS by city, operating profit, Indian FY YTD with a 31 March year end, MoM change, reconciliation measures, an optional RLS rule). **They have not been run in Power BI, and no `.pbix` is included.**
+- `power_query/clean_orders.m`: the order cleaning written as a Power Query (M) script, step for step like the Python. **Not tested in Excel or Power BI.** The verified implementation is the Python pipeline.
 
-To try the SQL, load the three CSVs into PostgreSQL as `raw_orders`, `finance_invoices` and `city_targets`, then run `02_SQL/reconciliation_and_kpis.sql`.
-
-`06_Executive_Delivery/bluf_email_template.txt` is a ready-to-adapt BLUF email that states the same findings for a leadership audience. It is a template, not a sent message.
+## Limitations
+- The data is synthetic. Order volumes, amounts, targets and cost assumptions are made up and only meant to be plausible for a regional logistics business.
+- COGS is a flat percentage of revenue per city; there are no cost line items.
+- The workbook was calculated and checked in LibreOffice, not in Microsoft Excel. It uses only standard functions (`SUMIFS`, `COUNTIFS`, `INDEX`/`MATCH`, `IFERROR`, `DATE`) and Excel Tables, so it should behave the same in Excel. Screenshots are LibreOffice renderings, so fonts and chart styling may differ slightly from Excel.
+- Invoices dated in December 2026 (INR 1,23,950, for late-November deliveries) are part of the reconciliation but fall outside the three month rows of the Finance-billed column on Monthly_Trend.
 
 ## Skills demonstrated
-
-Excel reporting with live `SUMIFS` / `COUNTIFS` / `IFERROR` formulas, number formats, freeze panes, conditional formatting and a native column chart · operations-vs-finance reconciliation and a 3-number control total · data cleaning (duplicates, text currency, padded city names, cancelled rows) · SQL (CTEs, `FULL OUTER JOIN`, `ROW_NUMBER()`, `DENSE_RANK()`, `DISTINCT ON`) · Python (pandas ETL, openpyxl workbook generation) · Power BI DAX measure design (including Indian FY YTD) · executive BLUF communication
+MIS reporting and KPI design · Ops-vs-Finance reconciliation with a 3-number control total and an explained bridge · data-quality auditing with a documented log · Excel (Excel Tables and structured references, named ranges, `SUMIFS`/`COUNTIFS`, `INDEX`/`MATCH`, data-validation month filter, conditional formatting, native charts, assumption-driven model) · SQL (DuckDB: CTEs, `FULL OUTER JOIN`, `DENSE_RANK`, `LAG`) · Python (pandas, openpyxl, reproducible data generation, automated cross-checks) · DAX measure design · executive BLUF communication
 
 ## Repository structure
-
-```text
-01_Raw_Data/raw_orders.csv
-01_Raw_Data/finance_invoices.csv
-01_Raw_Data/city_targets.csv
-02_SQL/reconciliation_and_kpis.sql
-03_Python/mis_pipeline.py
-04_PowerBI/dax_measures.dax
-05_Excel_Output/NammaSwift_Nov2026_MIS_Report.xlsx
-06_Executive_Delivery/bluf_email_template.txt
-requirements.txt
+```
+data/raw/orders_raw.csv, finance_invoices.csv     raw inputs (synthetic)
+data/reference/city_targets.csv, city_assumptions.csv, kpi_parameters.csv
+data/generation_manifest.json                     seed and planted-issue counts
+scripts/generate_data.py                          step 1: reproducible data
+scripts/mis_pipeline.py                           step 2: clean, reconcile, Excel pack, email
+scripts/run_sql.py                                step 3: DuckDB SQL
+scripts/verify_outputs.py                         step 4: cross-checks
+scripts/render_images.py                          step 5: README screenshots
+sql/01_clean_orders.sql, 02_reconciliation.sql, 03_kpis.sql
+excel/NammaSwift_Karnataka_MIS_Sep-Nov2026.xlsx   the MIS pack
+outputs/*.csv                                     pandas and SQL results
+reports/bluf_email_nov2026.txt                    leadership email
+power_bi/dax_measures.dax                         DAX measures (untested, no .pbix)
+power_query/clean_orders.m                        Power Query version (untested)
+images/*.png                                      screenshots
 ```
 
 ---

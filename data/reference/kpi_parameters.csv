@@ -1,0 +1,3 @@
+parameter,value,description
+sla_days,2.0,Delivered within this many calendar days counts as on time
+sla_target,0.95,Share of delivered orders that must be on time

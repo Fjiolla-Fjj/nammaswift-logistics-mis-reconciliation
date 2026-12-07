@@ -1,0 +1,107 @@
+// ============================================================================
+// NammaSwift Karnataka MIS: Power BI DAX measure definitions
+//
+// STATUS: measure definitions only. NOT tested in Power BI. No .pbix file is
+// included in this repository. The same KPIs are implemented and verified in
+// Excel (excel/), pandas (scripts/mis_pipeline.py) and DuckDB SQL (sql/).
+//
+// Intended model (star schema, single-direction 1 -> * filters):
+//   Dim_City[City]  1 -> *  Fact_Orders[City], Fact_Targets[City], Fact_Recon[City]
+//   Dim_Date[Date]  1 -> *  Fact_Orders[Order_Date]
+//   Dim_Date[Date]  1 -> *  Fact_Targets[Month_Start]   (first day of each target month)
+// Tables come from the Excel workbook:
+//   Fact_Orders  = tblOrders  (Order_ID, Order_Date, Month, City, Status, Amount_INR, TAT_Days, Revenue_Flag)
+//   Fact_Targets = tblTargets (City, Month, Target_INR) + Month_Start column added in Power Query
+//   Fact_Recon   = tblRecon   (Order_ID, City, Month, Ops_INR, Finance_INR, Invoice_Count, Variance_INR, Status)
+//   Dim_City     = tblAssumptions (City, COGS_Pct, Fixed_OpEx_Month)
+//   Dim_Date     = calendar table marked as date table
+// ============================================================================
+
+SLA Days = 2
+SLA Target = 0.95
+
+Actual Revenue =
+CALCULATE ( SUM ( Fact_Orders[Amount_INR] ), Fact_Orders[Revenue_Flag] = 1 )
+
+Target Revenue =
+SUM ( Fact_Targets[Target_INR] )
+
+Revenue Variance =
+[Actual Revenue] - [Target Revenue]
+
+Attainment % =
+DIVIDE ( [Actual Revenue], [Target Revenue] )
+
+Delivered Orders =
+CALCULATE ( COUNTROWS ( Fact_Orders ), Fact_Orders[Revenue_Flag] = 1 )
+
+On-Time Orders =
+VAR SlaDays = [SLA Days]
+RETURN
+    CALCULATE (
+        COUNTROWS ( Fact_Orders ),
+        Fact_Orders[Revenue_Flag] = 1,
+        NOT ISBLANK ( Fact_Orders[TAT_Days] ),
+        Fact_Orders[TAT_Days] <= SlaDays
+    )
+
+Delivery SLA % =
+DIVIDE ( [On-Time Orders], [Delivered Orders] )
+
+SLA Below Target =
+IF ( [Delivery SLA %] < [SLA Target], 1, 0 )
+
+// COGS uses each city's own COGS %, so it is summed city by city.
+COGS =
+SUMX ( VALUES ( Dim_City[City] ), [Actual Revenue] * CALCULATE ( MAX ( Dim_City[COGS_Pct] ) ) )
+
+Gross Profit =
+[Actual Revenue] - [COGS]
+
+// Fixed OpEx = monthly OpEx x number of target months in the current filter.
+Fixed OpEx =
+SUMX (
+    VALUES ( Dim_City[City] ),
+    CALCULATE ( MAX ( Dim_City[Fixed_OpEx_Month] ) )
+        * CALCULATE ( DISTINCTCOUNT ( Fact_Targets[Month] ) )
+)
+
+Operating Profit =
+[Gross Profit] - [Fixed OpEx]
+
+Operating Margin % =
+DIVIDE ( [Operating Profit], [Actual Revenue] )
+
+City Revenue Share % =
+DIVIDE ( [Actual Revenue], CALCULATE ( [Actual Revenue], ALL ( Dim_City ) ) )
+
+Revenue MoM Change =
+VAR Prev = CALCULATE ( [Actual Revenue], DATEADD ( Dim_Date[Date], -1, MONTH ) )
+RETURN IF ( NOT ISBLANK ( Prev ), [Actual Revenue] - Prev )
+
+// Indian financial year (April to March) year-to-date revenue.
+FY YTD Revenue =
+TOTALYTD ( [Actual Revenue], Dim_Date[Date], "3/31" )
+
+// ---- Reconciliation ----
+Ops Delivered (Recon) =
+SUM ( Fact_Recon[Ops_INR] )
+
+Finance Invoiced (Recon) =
+SUM ( Fact_Recon[Finance_INR] )
+
+Gross Recon Variance =
+[Ops Delivered (Recon)] - [Finance Invoiced (Recon)]
+
+Explained Variance =
+CALCULATE ( SUM ( Fact_Recon[Variance_INR] ), Fact_Recon[Status] <> "Matched" )
+
+Unexplained Variance =
+[Gross Recon Variance] - [Explained Variance]
+
+Exception Count =
+CALCULATE ( COUNTROWS ( Fact_Recon ), Fact_Recon[Status] <> "Matched" )
+
+// Optional dynamic row-level security, on a Manager_Access table (Manager_Email, City)
+// related to Dim_City. Role filter on Manager_Access:
+//     [Manager_Email] = USERPRINCIPALNAME ()

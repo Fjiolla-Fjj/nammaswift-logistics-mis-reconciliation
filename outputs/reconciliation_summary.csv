@@ -1,0 +1,6 @@
+Status,Orders,Variance_INR
+Amount mismatch,22,6670.0
+Duplicate invoice,7,-51930.0
+Invoice not in Ops,5,-30680.0
+Matched,1006,0.0
+Unbilled in Finance,18,96950.0

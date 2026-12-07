@@ -1,0 +1,27 @@
+Subject: [Monthly MIS] NammaSwift Karnataka | Nov 2026 | Rev INR 21,49,680 (95.8% of plan) | SLA 90.2% vs 95% target
+
+Hi Leadership Team,
+
+The reconciled Karnataka MIS pack for November 2026 is attached (NammaSwift_Karnataka_MIS_Sep-Nov2026.xlsx).
+
+BLUF
+1. What happened: November revenue was INR 21,49,680 against a plan of INR 22,45,000 (95.8%), with an operating margin of 9.7% (INR 2,08,632). Delivery SLA was 90.2% of delivered orders on time, against the 95% target.
+2. Why: Hubballi had the lowest SLA in November at 67.4% (29 of 43 delivered orders on time, so 14 were late or had no valid delivery date). Cities below the SLA target in November: Mysuru, Hubballi, Mangaluru, Belagavi. Cities below revenue plan in November: Mysuru, Hubballi, Mangaluru, Belagavi.
+3. Action needed: Operations to review Hubballi hub dispatch and delivery-date capture this week. Finance to clear the billing exceptions below before month-end close.
+
+Sep to Nov 2026 (quarter to date)
+- Revenue INR 68,76,580 vs plan INR 68,15,000 (100.9%); SLA 91.6%; operating margin 11.3%
+- By month, revenue: Sep INR 23,67,500, Oct INR 23,59,400, Nov INR 21,49,680; SLA: Sep 92.5%, Oct 92.1%, Nov 90.2%
+
+Reconciliation, Sep to Nov (3-number control total)
+- Ops delivered revenue: INR 68,76,580
+- Finance invoiced: INR 68,55,570
+- Gross variance: INR 21,010, fully explained by:
+  - Unbilled in Finance: 18 orders, INR 96,950
+  - Amount mismatch (discounts): 22 orders, INR 6,670
+  - Invoice with no Ops order: 5 invoices, INR -30,680
+  - Duplicate invoice: 7 orders, INR -51,930
+- Unexplained variance: INR 0 (RECONCILED)
+
+Regards,
+MIS & Reporting Team

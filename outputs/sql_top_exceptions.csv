@@ -1,0 +1,11 @@
+order_id,city,month,status,ops_inr,fin_inr,invoice_count,variance_inr
+ORD-10672,Bengaluru,2026-10,Duplicate invoice,14560.0,29120.0,2,-14560.0
+ORD-11055,Bengaluru,2026-11,Unbilled in Finance,8950.0,0.0,0,8950.0
+ORD-19001,Not in Ops,2026-11,Invoice not in Ops,0.0,8900.0,1,-8900.0
+ORD-10526,Bengaluru,2026-10,Duplicate invoice,8840.0,17680.0,2,-8840.0
+ORD-10425,Bengaluru,2026-10,Duplicate invoice,8700.0,17400.0,2,-8700.0
+ORD-19002,Not in Ops,2026-11,Invoice not in Ops,0.0,8560.0,1,-8560.0
+ORD-10049,Mangaluru,2026-09,Unbilled in Finance,8350.0,0.0,0,8350.0
+ORD-10245,Hubballi,2026-09,Unbilled in Finance,7290.0,0.0,0,7290.0
+ORD-10943,Bengaluru,2026-11,Unbilled in Finance,7220.0,0.0,0,7220.0
+ORD-10383,Mysuru,2026-09,Unbilled in Finance,6880.0,0.0,0,6880.0

@@ -1,0 +1,22 @@
+{
+  "seed": 2026,
+  "unique_orders": 1200,
+  "raw_rows": 1230,
+  "planted_data_quality": {
+    "duplicate_rows": 30,
+    "city_spacing_or_case": 40,
+    "city_legacy_name": 30,
+    "amount_with_inr_text": 45,
+    "delivered_missing_delivery_date": 14,
+    "delivery_before_order_date": 6,
+    "zero_amount": 4,
+    "negative_amount": 4
+  },
+  "planted_finance_exceptions": {
+    "unbilled_in_finance": 18,
+    "amount_mismatch": 22,
+    "invoice_not_in_ops": 5,
+    "duplicate_invoice": 7
+  },
+  "invoice_rows": 1047
+}

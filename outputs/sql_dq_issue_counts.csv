@@ -1,0 +1,2 @@
+unique_orders,conflicting_order_ids,city_spacing_or_case,city_legacy_name,amount_with_inr_text,delivered_missing_delivery_date,delivery_before_order_date,zero_amount,negative_amount
+1200,0,40.0,30.0,45.0,14.0,6.0,4.0,4.0

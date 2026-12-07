@@ -1,0 +1,9 @@
+Issue,Rows_Found,Manifest_Key,Detection_Rule,Action,Planted
+Exact duplicate rows (ERP re-export),30,duplicate_rows,All six columns identical,Removed; first copy kept,30
+City with extra spaces or wrong case,40,city_spacing_or_case,Raw city differs from TRIM + PROPER,Trimmed and title-cased,40
+"City under old name (Bangalore, Mysore, Hubli, Mangalore, Belgaum)",30,city_legacy_name,Name in legacy mapping,Mapped to current name,30
+Amount stored as text with 'INR' / thousands comma,45,amount_with_inr_text,Amount contains 'INR',"Stripped 'INR' and commas, converted to number",45
+Delivered order with no delivery date,14,delivered_missing_delivery_date,Status Delivered and delivery date blank,Revenue kept; SLA counted as not met (Unverified),14
+Delivery date before order date,6,delivery_before_order_date,delivery_date < order_date,Revenue kept; TAT blanked; SLA counted as not met (Unverified),6
+Zero amount,4,zero_amount,Amount = 0,"Quarantined: excluded from revenue, SLA and reconciliation",4
+Negative amount,4,negative_amount,Amount < 0,"Quarantined: excluded from revenue, SLA and reconciliation",4

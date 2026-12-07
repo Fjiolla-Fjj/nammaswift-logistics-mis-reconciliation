@@ -1,0 +1,6 @@
+city,target_inr,actual_inr,attainment_pct,delivered,sla_pct,operating_profit_inr,op_margin_pct,revenue_rank
+Bengaluru,3020000.0,3018740.0,100.0,417.0,97.6,367496.0,12.2,1
+Mangaluru,990000.0,1124290.0,113.6,167.0,91.0,168473.1,15.0,2
+Hubballi,1050000.0,1057360.0,100.7,174.0,78.2,85076.0,8.0,3
+Mysuru,1000000.0,966830.0,96.7,155.0,94.2,112395.4,11.6,4
+Belagavi,755000.0,709360.0,94.0,140.0,88.6,45369.6,6.4,5

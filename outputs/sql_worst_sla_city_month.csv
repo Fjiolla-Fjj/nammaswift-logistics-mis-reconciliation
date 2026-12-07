@@ -1,0 +1,12 @@
+city,month,delivered,on_time,sla_pct
+Hubballi,2026-11,43,29.0,67.4
+Hubballi,2026-09,63,51.0,81.0
+Hubballi,2026-10,68,56.0,82.4
+Belagavi,2026-10,47,40.0,85.1
+Mangaluru,2026-11,47,41.0,87.2
+Mangaluru,2026-09,70,63.0,90.0
+Belagavi,2026-11,41,37.0,90.2
+Belagavi,2026-09,52,47.0,90.4
+Mysuru,2026-11,49,46.0,93.9
+Mysuru,2026-09,52,49.0,94.2
+Mysuru,2026-10,54,51.0,94.4
